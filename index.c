@@ -1,0 +1,176 @@
+#include "index.h"
+#include "tokenize.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define LINE_BUF        1024
+#define MAX_WORDS_LINE   256
+static int lower_bound(const Engine *e, const char *word)
+{
+    int lo = 0;
+    int hi = e->term_count;
+
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        int cmp = strcmp(e->terms[mid].word, word);
+
+        if (cmp < 0)
+            lo = mid + 1; 
+        else
+            hi = mid;
+    }
+    return lo;
+}
+
+int index_find(const Engine *e, const char *word)
+{
+    int pos = lower_bound(e, word);
+
+    if (pos < e->term_count && strcmp(e->terms[pos].word, word) == 0)
+        return pos;
+    return -1;
+}
+
+int index_add(Engine *e, const char *word, int doc_id)
+{
+    size_t len;
+    int pos;
+
+    if (word == NULL || word[0] == '\0')
+        return -1;
+
+    len = strlen(word);
+    if (len >= WORD_LEN)
+        return -1;
+
+    pos = lower_bound(e, word);
+
+    if (pos < e->term_count && strcmp(e->terms[pos].word, word) == 0) {
+        Term *t = &e->terms[pos];
+
+        if (t->tail != NULL && t->tail->doc_id == doc_id) {
+            t->tail->tf++;
+            return pos;
+        }
+
+        {
+            Posting *p = (Posting *)malloc(sizeof *p);
+            if (p == NULL)
+                return -1;
+            p->doc_id = doc_id;
+            p->tf     = 1;
+            p->next   = NULL;
+
+            if (t->tail != NULL)
+                t->tail->next = p;
+            else
+                t->head = p;
+            t->tail = p;
+            t->df++;
+            e->post_total++;
+        }
+        return pos;
+    }
+
+    if (e->term_count >= MAX_TERMS)
+        return -1;
+
+    {
+        char    *copy;
+        Posting *p;
+        Term    *t;
+
+        copy = (char *)malloc(len + 1);
+        if (copy == NULL)
+            return -1;
+        memcpy(copy, word, len + 1);
+
+        p = (Posting *)malloc(sizeof *p);
+        if (p == NULL) {
+            free(copy);
+            return -1;
+        }
+        p->doc_id = doc_id;
+        p->tf     = 1;
+        p->next   = NULL;
+
+        memmove(&e->terms[pos + 1], &e->terms[pos],
+                (size_t)(e->term_count - pos) * sizeof(Term));
+
+        t = &e->terms[pos];
+        t->word = copy;
+        t->df   = 1;
+        t->head = p;
+        t->tail = p;
+        e->term_count++;
+        e->post_total++;
+    }
+    return pos;
+}
+
+void build_index(Engine *e)
+{
+    char line[LINE_BUF];
+    char words[MAX_WORDS_LINE][WORD_LEN];
+    int i;
+
+    index_free(e);
+
+    for (i = 0; i < e->doc_count; i++) {
+        FILE *fp = fopen(e->docs[i].path, "r");
+        int n, j;
+
+        if (fp == NULL)
+            continue;
+
+        while (fgets(line, sizeof line, fp) != NULL) {
+            n = split_line(line, words, MAX_WORDS_LINE);
+            for (j = 0; j < n; j++)
+                (void)index_add(e, words[j], i);
+        }
+        fclose(fp);
+    }
+}
+
+void index_free(Engine *e)
+{
+    int i;
+
+    for (i = 0; i < e->term_count; i++) {
+        Posting *p = e->terms[i].head;
+
+        while (p != NULL) {
+            Posting *next = p->next;
+            free(p);
+            p = next;
+        }
+
+        free(e->terms[i].word); 
+        e->terms[i].word = NULL;
+        e->terms[i].head = NULL;
+        e->terms[i].tail = NULL;
+        e->terms[i].df   = 0;
+    }
+
+    e->term_count = 0;
+    e->post_total = 0;
+}
+
+void index_stats(const Engine *e, int *term_n, int *post_n)
+{
+    int i;
+    int total = 0;
+
+    for (i = 0; i < e->term_count; i++) {
+        const Posting *p = e->terms[i].head;
+        while (p != NULL) {
+            total++;
+            p = p->next;
+        }
+    }
+
+    if (term_n != NULL) *term_n = e->term_count;
+    if (post_n != NULL) *post_n = total;
+}

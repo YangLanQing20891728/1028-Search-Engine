@@ -1,6 +1,5 @@
 /*
- *  输入与字符串小工具
- * 维护：A 
+ * util.h - Input and string helper functions
  */
 
 #ifndef UTIL_H

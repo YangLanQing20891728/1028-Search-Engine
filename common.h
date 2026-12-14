@@ -1,7 +1,7 @@
 #ifndef COMMON_H
 #define COMMON_H
 
-#define MAX_DOCS        500
+#define MAX_DOCS        1000
 #define MAX_TERMS       50000
 #define WORD_LEN        32
 #define MAX_QUERY_WORDS 16
@@ -35,8 +35,9 @@ typedef struct {
 } Query;
 
 typedef struct {
-    int doc_id;
-    int score;
+    int      doc_id;
+    int      score;
+    unsigned matched;   /* bitmask of matched query terms */
 } Result;
 
 typedef struct {

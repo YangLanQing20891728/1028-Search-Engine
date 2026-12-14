@@ -1,6 +1,5 @@
 /*
- * util.c - 输入与字符串小工具
- * 负责：A
+ * util.c - Console input and string helpers
  */
 
 #include "util.h"
@@ -8,9 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 
-/*
- * 从后往前把 \n 和 \r 改成结束符。
- */
+/* Strip trailing '\n' and '\r' characters. */
 void trim_newline(char *s)
 {
     int i;
@@ -39,7 +36,7 @@ int read_line(char *buf, int cap)
 
     if (strchr(buf, '\n') == NULL) {
         while ((ch = getchar()) != '\n' && ch != EOF) {
-            /* 丢弃多余的字符 */
+            /* Discard remaining characters on long lines. */
         }
     }
 
@@ -56,11 +53,11 @@ int read_int(const char *prompt, int lo, int hi, int *out)
     while(1) {
         if (prompt != NULL) {
             printf("%s", prompt);
-            fflush(stdout);              /* 提示后面没有换行，先刷出去 */
+            fflush(stdout);
         }
 
         if (read_line(buf, (int)sizeof buf) == 0) {
-            return 0;                    /* Ctrl+Z */
+            return 0;                    /* EOF */
         }
 
         v = 0;
@@ -68,18 +65,18 @@ int read_int(const char *prompt, int lo, int hi, int *out)
 
         for (i = 0; buf[i] != '\0'; i++) {
             if (buf[i] < '0' || buf[i] > '9') {
-                ok = 0;                  /* 出现非数字字符 */
+                ok = 0;
                 break;
             }
             v = v * 10 + (buf[i] - '0');
             if (v > hi) {
-                ok = 0;                  /* 已经超出上限，顺便防溢出 */
+                ok = 0;
                 break;
             }
         }
 
         if (i == 0) {
-            ok = 0;                      /* 空行 */
+            ok = 0;
         }
 
         if (ok && v >= lo) {

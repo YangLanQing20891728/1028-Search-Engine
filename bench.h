@@ -1,6 +1,5 @@
 /*
- * bench.h - linear scan vs. indexed lookup
- * Owner: D    Implementation: bench.c
+ * bench.h - Linear scan vs. inverted index benchmark
  */
 
 #ifndef BENCH_H

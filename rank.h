@@ -1,6 +1,5 @@
 /*
- * rank.h - scoring, searching and sorting
- * Owner: D    Implementation: rank.c
+ * rank.h - Document scoring and ranking
  */
 
 #ifndef RANK_H

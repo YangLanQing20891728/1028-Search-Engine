@@ -1,6 +1,5 @@
 /*
- * report.h - result and statistics output
- * Owner: D    Implementation: report.c
+ * report.h - Search results, statistics and report output
  */
 
 #ifndef REPORT_H

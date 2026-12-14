@@ -1,11 +1,5 @@
 /*
- * rank.c - scoring and sorting
- * Owner: D
- *
- * This file only reaches the inverted index through index.h.
- * It does no file I/O and prints nothing.
- *
- * Depends on (C): index_find
+ * rank.c - Document scoring and ranking
  */
 
 #include "rank.h"
@@ -59,7 +53,6 @@ int do_search(Engine *e, const Query *q, Result *out, int max)
             Posting *p;
 
             for (p = e->terms[idx].head; p != NULL; p = p->next) {
-                /* Guard: the id must be inside the loaded range. */
                 if (p->doc_id >= 0 && p->doc_id < e->doc_count) {
                     tmp[p->doc_id].score += p->tf * q->qtf[k];
                     tmp[p->doc_id].matched = tmp[p->doc_id].matched + bit;

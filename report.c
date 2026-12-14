@@ -1,11 +1,5 @@
 /*
- * report.c - results and statistics output
- * Owner: D
- *
- * README rule 4 allows printf in this file only (plus main.c), so the
- * ranking table, the statistics and the report file are all written here.
- *
- * Depends on (C): index_stats
+ * report.c - Search results, statistics and report output
  */
 
 #include "report.h"
@@ -27,7 +21,7 @@ void show_results(const Engine *e, const Query *q, const Result *r, int n)
         return;
     }
     if (r == NULL || n <= 0) {
-        printf("\n  No document contains all of these words.\n");
+        printf("\n  No document matches this query.\n");
         return;
     }
 

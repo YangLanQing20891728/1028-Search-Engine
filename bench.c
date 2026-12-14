@@ -1,14 +1,5 @@
 /*
- * bench.c - linear scan vs. inverted index timing
- * Owner: D
- *
- * Depends on: Document.path filled by doc.c (A), index_find (C), and
- * do_search from this project (D).
- *
- * NOTE: README rule 4 says only main.c and report.c may printf. This module
- * must print the comparison result itself, and bench.h declares a void
- * return with no other output channel. That rule needs A to confirm, to
- * allow bench.c as an exception, or to change bench.h so main prints it.
+ * bench.c - Linear scan vs. inverted index timing
  */
 
 #include "bench.h"
@@ -54,12 +45,7 @@ static void copy_word(char *dst, const char *src, int cap)
     dst[i] = '\0';
 }
 
-/*
- * The naive way: for one word, reopen every document, read it line by line
- * and strstr each line. This is exactly the "rescan all documents on every
- * query" that the brief forbids; it is used here as the baseline.
- * Returns the number of matching lines.
- */
+/* Naive linear scan across all documents for a single term. */
 static int linear_scan(Engine *e, const char *word)
 {
     char  line[BENCH_LINE];

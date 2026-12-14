@@ -13,4 +13,8 @@ void index_free(Engine *e);
 
 void index_stats(const Engine *e, int *term_n, int *post_n);
 
+int index_save(const Engine *e, const char *path);
+
+int index_load(Engine *e, const char *path);
+
 #endif
